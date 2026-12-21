@@ -1283,6 +1283,9 @@ bool SkylanderPortal::RemoveSkylander(u8 sky_num)
   std::lock_guard lock(sky_mutex);
   auto& skylander = skylanders[sky_num];
 
+  if (!skylander.figure)
+    return false;
+
   if (skylander.figure->FileIsOpen())
   {
     skylander.figure->Save();
@@ -1366,6 +1369,26 @@ std::pair<u16, u16> SkylanderPortal::CalculateIDs(const std::array<u8, 0x40 * 0x
   m_sky_id |= file_data[0x10];
   m_sky_var |= file_data[0x1C];
   return std::make_pair(m_sky_id, m_sky_var);
+}
+
+std::vector<SkylanderPortal::PlacedFigure> SkylanderPortal::GetPlacedFigures()
+{
+  std::lock_guard lock(sky_mutex);
+
+  std::vector<PlacedFigure> placed;
+  for (u8 i = 0; i < MAX_SKYLANDERS; i++)
+  {
+    const auto& s = skylanders[i];
+    const u8 status = s.queued_status.empty() ? s.status : s.queued_status.back();
+    if (!s.figure || (status & Skylander::READY) == 0)
+      continue;
+
+    std::array<u8, 0x10> block = {};
+    s.figure->GetBlock(1, block.data());
+    placed.push_back({i, static_cast<u16>(block[0x0] | (block[0x1] << 8)),
+                      static_cast<u16>(block[0xC] | (block[0xD] << 8))});
+  }
+  return placed;
 }
 
 Skylander* SkylanderPortal::GetSkylander(u8 slot)

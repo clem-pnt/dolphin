@@ -126,6 +126,10 @@ add_library(videocommon
   OnScreenUI.cpp
   OnScreenUI.h
   OnScreenUIKeyMap.h
+  SkylanderDiscPortraits.cpp
+  SkylanderDiscPortraits.h
+  SkylanderSelect.cpp
+  SkylanderSelect.h
   OpcodeDecoding.cpp
   OpcodeDecoding.h
   PerfQueryBase.cpp

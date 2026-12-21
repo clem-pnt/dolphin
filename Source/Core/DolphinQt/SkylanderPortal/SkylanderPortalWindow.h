@@ -74,6 +74,7 @@ private:
   void CreateSkyfile(const QString& path, bool load_after);
   void LoadSkyfilePath(u8 slot, const QString& path);
   void UpdateSlotNames();
+  void SyncSlotsWithPortal();
 
   // Helpers
   bool PassesFilter(const QString& name, u16 id, u16 var) const;

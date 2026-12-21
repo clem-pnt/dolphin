@@ -6,6 +6,8 @@
 
 #include "DolphinQt/SkylanderPortal/SkylanderPortalWindow.h"
 
+#include <algorithm>
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
@@ -25,6 +27,7 @@
 #include <QStringConverter>
 #include <QStringList>
 #include <QThread>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "Common/IOFile.h"
@@ -59,6 +62,11 @@ SkylanderPortalWindow::SkylanderPortalWindow(QWidget* parent) : QWidget(parent)
 
   connect(m_skylander_list, &QListWidget::itemSelectionChanged, this,
           &SkylanderPortalWindow::UpdateCurrentIDs);
+
+  // Figures can also be changed from the in-game select screen.
+  auto* sync_timer = new QTimer(this);
+  connect(sync_timer, &QTimer::timeout, this, &SkylanderPortalWindow::SyncSlotsWithPortal);
+  sync_timer->start(250);
 
   QDir skylanders_folder;
   // skylanders folder in user directory
@@ -834,6 +842,41 @@ void SkylanderPortalWindow::LoadSkyfilePath(u8 slot, const QString& path)
   m_sky_slots[slot] = {portal_slot, id_var.first, id_var.second};
   RefreshList();
   UpdateSlotNames();
+}
+
+void SkylanderPortalWindow::SyncSlotsWithPortal()
+{
+  const auto placed = Core::System::GetInstance().GetSkylanderPortal().GetPlacedFigures();
+  bool changed = false;
+
+  for (auto& slot : m_sky_slots)
+  {
+    if (slot && std::ranges::none_of(placed, [&](const auto& f) {
+          return f.slot == slot->portal_slot && f.id == slot->m_sky_id && f.var == slot->m_sky_var;
+        }))
+    {
+      slot.reset();
+      changed = true;
+    }
+  }
+
+  for (const auto& f : placed)
+  {
+    if (std::ranges::any_of(m_sky_slots,
+                            [&](const auto& slot) { return slot && slot->portal_slot == f.slot; }))
+    {
+      continue;
+    }
+    const auto free_slot =
+        std::ranges::find_if(m_sky_slots, [](const auto& slot) { return !slot.has_value(); });
+    if (free_slot == m_sky_slots.end())
+      break;
+    *free_slot = {f.slot, f.id, f.var};
+    changed = true;
+  }
+
+  if (changed)
+    UpdateSlotNames();
 }
 
 void SkylanderPortalWindow::UpdateSlotNames()

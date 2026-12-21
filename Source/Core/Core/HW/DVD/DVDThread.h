@@ -64,6 +64,9 @@ public:
 
   void SetDisc(std::unique_ptr<DiscIO::Volume> disc);
   bool HasDisc() const;
+  // Opens the inserted disc a second time, for use on other threads. Can return nullptr.
+  // Must be called on the CPU thread.
+  std::unique_ptr<DiscIO::Volume> CopyDisc();
 
   bool HasWiiHashes() const;
   DiscIO::Platform GetDiscType() const;

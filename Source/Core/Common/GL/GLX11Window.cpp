@@ -42,7 +42,8 @@ std::unique_ptr<GLX11Window> GLX11Window::Create(Display* display, Window parent
   Window window =
       XCreateWindow(display, parent_window, 0, 0, parent_attribs.width, parent_attribs.height, 0,
                     vi->depth, InputOutput, vi->visual, CWColormap, &attribs);
-  XSelectInput(display, parent_window, StructureNotifyMask);
+  // Qt shares this connection: keep the events it selected, or it stops receiving input.
+  XSelectInput(display, parent_window, parent_attribs.your_event_mask | StructureNotifyMask);
   XMapWindow(display, window);
   XSync(display, True);
 

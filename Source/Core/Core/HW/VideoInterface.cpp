@@ -33,6 +33,9 @@
 
 #include "DiscIO/Enums.h"
 
+#include "InputCommon/ControlReference/ControlReference.h"
+
+#include "VideoCommon/SkylanderSelect.h"
 #include "VideoCommon/VideoBackendBase.h"
 #include "VideoCommon/VideoConfig.h"
 #include "VideoCommon/VideoEvents.h"
@@ -954,6 +957,8 @@ void VideoInterfaceManager::Update(u64 ticks)
 
     Core::UpdateInputGate(!Config::Get(Config::MAIN_INPUT_BACKGROUND_INPUT),
                           Config::Get(Config::MAIN_LOCK_CURSOR));
+    if (SkylanderSelect::BlocksGameInput())
+      ControlReference::SetInputGate(false);
     auto& si = m_system.GetSerialInterface();
     si.UpdateDevices();
     m_half_line_of_next_si_poll += 2 * si.GetPollXLines();

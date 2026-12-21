@@ -27,6 +27,7 @@
 #include "VideoCommon/OnScreenDisplay.h"
 #include "VideoCommon/PerformanceMetrics.h"
 #include "VideoCommon/Present.h"
+#include "VideoCommon/SkylanderSelect.h"
 #include "VideoCommon/Statistics.h"
 #include "VideoCommon/VertexManagerBase.h"
 #include "VideoCommon/VideoConfig.h"
@@ -113,6 +114,7 @@ OnScreenUI::~OnScreenUI()
 {
   std::unique_lock<std::mutex> imgui_lock(m_imgui_mutex);
 
+  SkylanderSelect::ReleaseTextures();
   ImGui::EndFrame();
   ImPlot::DestroyContext();
   ImGui::DestroyContext();
@@ -422,6 +424,7 @@ void OnScreenUI::Finalize()
   DrawDebugText();
   OSD::DrawMessages();
   DrawChallengesAndLeaderboards();
+  SkylanderSelect::Draw(m_backbuffer_scale);
   ImGui::Render();
 
   // Check for font changes

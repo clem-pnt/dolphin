@@ -142,6 +142,15 @@ public:
   bool RemoveSkylander(u8 sky_num);
   u8 LoadSkylander(std::unique_ptr<SkylanderFigure> figure);
   Skylander* GetSkylander(u8 slot);
+
+  struct PlacedFigure
+  {
+    u8 slot;
+    u16 id;
+    u16 var;
+  };
+  // The figures that are on the portal, once the queued status changes are applied.
+  std::vector<PlacedFigure> GetPlacedFigures();
   std::pair<u16, u16> CalculateIDs(const std::array<u8, 0x40 * 0x10>& file_data);
 
 private:

@@ -40,6 +40,7 @@
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
 
 #include "VideoCommon/OnScreenDisplay.h"
+#include "VideoCommon/SkylanderSelect.h"
 #include "VideoCommon/VideoConfig.h"
 
 constexpr const char* DUBOIS_ALGORITHM_SHADER = "dubois";
@@ -155,6 +156,8 @@ void HotkeyScheduler::Run()
     g_controller_interface.SetCurrentInputChannel(ciface::InputChannel::Host);
     g_controller_interface.UpdateInput();
 
+    SkylanderSelect::Tick();
+
     if (!HotkeyManagerEmu::IsEnabled())
       continue;
 
@@ -223,7 +226,7 @@ void HotkeyScheduler::Run()
         emit TogglePauseHotkey();
 
       // Stop
-      if (IsHotkey(HK_STOP))
+      if (IsHotkey(HK_STOP) && !SkylanderSelect::CloseIfOpen())
         emit StopHotkey();
 
       // Reset
@@ -542,6 +545,12 @@ void HotkeyScheduler::Run()
 
       if (IsHotkey(HK_INFINITY_BASE))
         emit InfinityBaseHotkey();
+
+      if (IsHotkey(HK_SKYLANDER_SELECT))
+        SkylanderSelect::RequestToggle();
+
+      if (IsHotkey(HK_SKYLANDER_PREVIOUS))
+        SkylanderSelect::RequestPrevious();
 
       // Slot Saving / Loading
       if (IsHotkey(HK_SAVE_STATE_SLOT_SELECTED))
